@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// Reference Firestore Security Rules for project: kalyan-home-cleaning-services
+// Paste & Publish these in Firebase Console -> Firestore Database -> Rules.
+// Note: Because this app uses PIN-based staff panels without Firebase Auth login,
+// these rules validate document structure, allowed stages, and payload sizes.
+// Before sharing widely, consider adding Firebase Authentication for Boss & Agents.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidStage(stage) {
+      return stage in ['booked', 'assigned', 'in_progress', 'completed_unpaid', 'paid', 'cancelled'];
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // Startup connectivity check document
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Bookings & First-to-Accept Live Job Pool
+    match /bookings/{bookingId} {
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.id is string &&
+        request.resource.data.id.size() <= 40 &&
+        isShortString(request.resource.data.customerName, 120) &&
+        isShortString(request.resource.data.phone, 20) &&
+        isShortString(request.resource.data.address, 400) &&
+        isShortString(request.resource.data.service, 160) &&
+        isValidStage(request.resource.data.stage) &&
+        (!('afterPhoto' in request.resource.data) || isShortString(request.resource.data.afterPhoto, 700000)) &&
+        (!('checkinSelfie' in request.resource.data) || isShortString(request.resource.data.checkinSelfie, 400000)) &&
+        (!('paymentScreenshot' in request.resource.data) || isShortString(request.resource.data.paymentScreenshot, 200000));
+
+      allow update: if
+        isValidStage(request.resource.data.stage) &&
+        (!('agentName' in request.resource.data) || isShortString(request.resource.data.agentName, 120)) &&
+        (!('agentPhone' in request.resource.data) || isShortString(request.resource.data.agentPhone, 20)) &&
+        (!('afterPhoto' in request.resource.data) || isShortString(request.resource.data.afterPhoto, 700000)) &&
+        (!('checkinSelfie' in request.resource.data) || isShortString(request.resource.data.checkinSelfie, 400000)) &&
+        (!('paymentScreenshot' in request.resource.data) || isShortString(request.resource.data.paymentScreenshot, 200000)) &&
+        (!('checkinLat' in request.resource.data) || (request.resource.data.checkinLat is number && request.resource.data.checkinLat >= -90 && request.resource.data.checkinLat <= 90)) &&
+        (!('checkinLng' in request.resource.data) || (request.resource.data.checkinLng is number && request.resource.data.checkinLng >= -180 && request.resource.data.checkinLng <= 180)) &&
+        (!('paidAmount' in request.resource.data) || isShortString(request.resource.data.paidAmount, 30)) &&
+        (!('receiptNo' in request.resource.data) || isShortString(request.resource.data.receiptNo, 40));
+
+      allow delete: if true;
+    }
+
+    // Team Roster settings (supports initial 6-agent team + approved partners)
+    match /settings/teamRoster {
+      allow read: if true;
+      allow write: if
+        request.resource.data.agents is list &&
+        request.resource.data.agents.size() <= 50;
+    }
+
+    // Cleaning Partner Recruitment Applications
+    match /partner_applications/{appId} {
+      allow read: if true;
+      allow create: if
+        request.resource.data.id is string &&
+        request.resource.data.id.size() <= 50 &&
+        isShortString(request.resource.data.fullName, 120) &&
+        isShortString(request.resource.data.phone, 20) &&
+        isShortString(request.resource.data.area, 160) &&
+        request.resource.data.experience in ['Fresher', '1-2 Years', '3+ Years'] &&
+        request.resource.data.aadhaarAvailable is bool &&
+        (!('kycSelfie' in request.resource.data) || isShortString(request.resource.data.kycSelfie, 200000)) &&
+        (!('aadhaarPhoto' in request.resource.data) || isShortString(request.resource.data.aadhaarPhoto, 200000)) &&
+        request.resource.data.status == 'pending';
+      allow update: if
+        request.resource.data.status in ['pending', 'approved', 'rejected'] &&
+        (!('kycSelfie' in request.resource.data) || isShortString(request.resource.data.kycSelfie, 200000)) &&
+        (!('aadhaarPhoto' in request.resource.data) || isShortString(request.resource.data.aadhaarPhoto, 200000));
+      allow delete: if true;
+    }
+
+    // Sequential Receipt Number Counter
+    match /counters/receipts {
+      allow read: if true;
+      allow write: if
+        request.resource.data.nextSeq is number &&
+        request.resource.data.nextSeq >= 1042;
+    }
+
+    // Used 12-Digit UPI UTR Numbers (Duplicate Payment Fraud Prevention)
+    match /used_utrs/{utrNumber} {
+      allow read: if true;
+      allow create: if
+        utrNumber.matches('^[0-9]{12}$') &&
+        request.resource.data.utrNumber == utrNumber &&
+        isShortString(request.resource.data.bookingId, 40) &&
+        isShortString(request.resource.data.customerName, 120) &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0;
+      allow update, delete: if false;
+    }
+
+    // Customer Reviews / Testimonials
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create, update: if
+        isShortString(request.resource.data.name, 120) &&
+        isShortString(request.resource.data.comment, 600) &&
+        request.resource.data.rating is number &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5;
+      allow delete: if false;
+    }
+
+    // Logged-in Customer Mobile Profiles
+    match /customers/{phone} {
+      allow read: if true;
+      allow create, update: if
+        phone.matches('^[0-9]{10}$') &&
+        request.resource.data.phone == phone &&
+        (!('name' in request.resource.data) || isShortString(request.resource.data.name, 120));
+      allow delete: if false;
+    }
+  }
+}

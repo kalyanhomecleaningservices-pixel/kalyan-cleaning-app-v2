@@ -1,0 +1,6 @@
+{
+  "name": "Kalyan Home Cleaning Services",
+  "description": "Faster. Cleaner. Safer. Book professional full home, kitchen, bathroom, and sofa deep cleaning in Ahmedabad with free home visit and no advance payment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
