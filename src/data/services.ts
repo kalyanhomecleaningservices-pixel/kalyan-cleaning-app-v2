@@ -1,5 +1,7 @@
 import type { BeforeAfterItem, PackageItem, Testimonial } from '../types';
 
+const BASE = import.meta.env.BASE_URL;
+
 export const BUSINESS = {
   name: 'Kalyan Home Cleaning Services',
   shortName: 'Kalyan',
@@ -22,18 +24,18 @@ export const BUSINESS = {
   fullAddress:
     '3rd Floor, Block 6, Krishna Dham, AUDA Avas 2, Near Vastrapur Railway Crossing, Ahmedabad - 380015, Gujarat',
   googleReviewUrl: 'https://g.page/r/CUBgm3Yksi1ZECE/review',
-  logoPath: '/assets/aistudio/IMG-20261119-WA7642_9290be34.jpg',
+  logoPath: `${BASE}assets/aistudio/IMG-20261119-WA7642_9290be34.jpg`,
   qrPath:
-    '/assets/aistudio/Screenshot_2026-12-25-20-04-54-25_944a2809ea1b4cda6ef12d1db9048ed3_0ebcc591.jpg',
+    `${BASE}assets/aistudio/Screenshot_2026-12-25-20-04-54-25_944a2809ea1b4cda6ef12d1db9048ed3_0ebcc591.jpg`,
 } as const;
 
 export const ASSETS = {
-  fullHomeHero: '/src/assets/images/fullhome_hero_1798263126189.jpg',
-  kitchenBefore: '/src/assets/images/kitchen_before_1798263124360.jpg',
-  kitchenAfter: '/src/assets/images/kitchen_after_1798263123873.jpg',
-  bathroomBefore: '/src/assets/images/bathroom_before_1798263124749.jpg',
-  bathroomAfter: '/src/assets/images/bathroom_after_1798263123907.jpg',
-  sofaAfter: '/src/assets/images/sofa_after_1798263124823.jpg',
+  fullHomeHero: `${BASE}src/assets/images/fullhome_hero_1798263126189.jpg`,
+  kitchenBefore: `${BASE}src/assets/images/kitchen_before_1798263124360.jpg`,
+  kitchenAfter: `${BASE}src/assets/images/kitchen_after_1798263123873.jpg`,
+  bathroomBefore: `${BASE}src/assets/images/bathroom_before_1798263124749.jpg`,
+  bathroomAfter: `${BASE}src/assets/images/bathroom_after_1798263123907.jpg`,
+  sofaAfter: `${BASE}src/assets/images/sofa_after_1798263124823.jpg`,
 } as const;
 
 export const QUICK_CATEGORIES = [
